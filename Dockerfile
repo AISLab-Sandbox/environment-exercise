@@ -1,7 +1,7 @@
 # main stage
-FROM ubuntu:24.04 as base
+FROM ubuntu:24.04 AS base
 
-# Pass build arguments
+# Parse build arguments
 ARG UID=1000
 ARG GID=1000
 ARG USERNAME="user"
@@ -19,7 +19,8 @@ RUN ln -snf /usr/share/zoneinfo/${TZ} /etc/localtime && \
     echo ${TZ} > /etc/timezone
 
 # Add support of locale zh_TW
-RUN sed -i 's/# en_US.UTF-8/en_US.UTF-8/g' /etc/locale.gen && \
+RUN apt-get update && apt-get install -y locales && \
+    sed -i 's/# en_US.UTF-8/en_US.UTF-8/g' /etc/locale.gen && \
     sed -i 's/# zh_TW.UTF-8/zh_TW.UTF-8/g' /etc/locale.gen && \
     sed -i 's/# zh_TW BIG5/zh_TW BIG5/g' /etc/locale.gen && \
     locale-gen && \
@@ -27,8 +28,9 @@ RUN sed -i 's/# en_US.UTF-8/en_US.UTF-8/g' /etc/locale.gen && \
     update-locale LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 
 # Add Non-root user account
-RUN groupadd -o -g ${GID} "${USERNAME}" && \
-    useradd -u ${UID} -m -s /bin/bash -g ${GID} "${USERNAME}" && \
+RUN mkdir -p /etc/sudoers.d && \
+    groupadd -o -g ${GID} "${USERNAME}" && \
+    useradd -o -u ${UID} -m -s /bin/bash -g ${GID} "${USERNAME}" && \
     echo "${USERNAME} ALL = NOPASSWD: ALL" > /etc/sudoers.d/"${USERNAME}" && \
     chmod 0440 /etc/sudoers.d/"${USERNAME}" && \
     passwd -d "${USERNAME}"
