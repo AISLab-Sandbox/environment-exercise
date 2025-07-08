@@ -15,10 +15,10 @@ cat << EOF
         clean   - Remove the Docker image
 
     Options:
-        --username    USERNAME                  Set the username for the container (default: current user)
-        --image-name  IMAGE_NAME                Set the name of the Docker image (required for run/build)
-        --cont-name   CONTAINER_NAME            Set the name of the Docker container (required for run)
-        --mount       HOST_PATH:CONTAINER_PATH  Mount a host directory into the container (can be used multiple times)
+        --username | -u    USERNAME                  Set the username for the container (default: current user)
+        --image-name | -i  IMAGE_NAME                Set the name of the Docker image (required for run/build)
+        --cont-name | -c   CONTAINER_NAME            Set the name of the Docker container (required for run)
+        --mount | -m       HOST_PATH:CONTAINER_PATH  Mount a host directory into the container (can be used multiple times)
 EOF
 }
 

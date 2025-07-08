@@ -1,3 +1,23 @@
+# Intall conda
+FROM ubuntu:24.04 AS conda_provider
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    wget ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+ARG TARGETARCH
+RUN if [ "${TARGETARCH}" = "arm64" ]; then \
+     wget -q https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-aarch64.sh -O ./miniconda.sh; \
+    else \
+     wget -q https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ./miniconda.sh; \
+    fi
+RUN /bin/bash ./miniconda.sh -b -p /opt/conda && \
+    rm ./miniconda.sh && \
+    /opt/conda/bin/conda init bash
+ENV PATH=/opt/conda/condabin:${PATH}
+
+
 # main stage
 FROM ubuntu:24.04 AS base
 
@@ -38,9 +58,43 @@ RUN mkdir -p /etc/sudoers.d && \
 # User account configuration
 RUN mkdir -p /home/"${USERNAME}"/.ssh && \
     mkdir -p /home/"${USERNAME}"/.vscode-server && \
-    mkdir -p /home/"${USERNAME}"/projects && \
-    mkdir -p /home/"${USERNAME}"/.local
+    mkdir -p /home/"${USERNAME}"/projects
 RUN chown -R ${UID}:${GID} /home/"${USERNAME}"
+
+ENV CORE_TOOLS=" \
+    apt-utils \
+    sudo \
+    vim \
+    git \
+"
+
+ENV WEB_TOOLS=" \
+    curl \
+    wget \
+    ca-certificates \
+"
+
+ENV DEVELOPMENT_TOOLS=" \
+    build-essential \
+"
+
+ENV PYTHON_PACKAGES=" \
+    python3 \
+    python3-pip \
+"
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      ${CORE_TOOLS} \
+      ${WEB_TOOLS} \
+      ${DEVELOPMENT_TOOLS} \
+      ${PYTHON_PACKAGES} && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy Miniconda from the build stage and fix ownership
+COPY --from=conda_provider /opt/conda /opt/conda
+RUN chown -R ${UID}:${GID} /opt/conda
+ENV PATH=/opt/conda/condabin:${PATH}
 
 # Set the default user
 USER ${USERNAME}
