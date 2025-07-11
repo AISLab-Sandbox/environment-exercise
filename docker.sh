@@ -8,11 +8,13 @@ cd "$(dirname "$0")"
 
 usage_message() {
 cat << EOF
-    Usage: $0 {run|build|rebuild|clean}
-        run     - Run the Docker container interactively
-        build   - Build the Docker image
-        rebuild - Rebuild the Docker image without cache
-        clean   - Remove the Docker image
+    Usage: $0 {run|stop|build|rebuild|clean_container|clean_image} [options]
+        run             - Run the Docker container
+        stop            - Stop the Docker container if running
+        build           - Build the Docker image
+        rebuild         - Rebuild the Docker image without cache
+        clean_container - Stop and remove the Docker container
+        clean_image     - Remove the Docker image
 
     Options:
         --username | -u    USERNAME                  Set the username for the container (default: current user)
@@ -70,9 +72,9 @@ build_image() {
         --build-arg UID="$(id -u)" \
         --build-arg GID="$(id -g)" \
         -t "${IMAGE_NAME}" .
-        echo "✅  Image ${IMAGE_NAME} built."
+        echo "Image ${IMAGE_NAME} built."
     else
-        echo "ℹ️  Image ${IMAGE_NAME} already exists."
+        echo "Image ${IMAGE_NAME} already exists."
     fi
 }
 
@@ -106,7 +108,7 @@ run_container() {
         --name "${CONTAINER_NAME}" \
         "${IMAGE_NAME}"
     else
-        echo "ℹ️  Container ${CONTAINER_NAME} already exists. Attaching..."
+        echo "Container ${CONTAINER_NAME} already exists. Attaching..."
     fi
 
     # Interactive shell attach
@@ -150,9 +152,8 @@ case $ACTION in
         exit 0
         ;;
     build)
-        # Build the Docker image and run the container
+        # Build the Docker image
         build_image;
-        run_container;
         exit 0
         ;;
     rebuild)
@@ -161,13 +162,16 @@ case $ACTION in
         remove_container;
         remove_image;
         build_image nocache;
-        run_container;
         exit 0
         ;;
-    clean)
-        # Clean up Docker images and containers  
+    clean_container)
+        # Clean up Docker container
         stop_container;      
         remove_container;
+        exit 0
+        ;;
+    clean_image)
+        # Clean up Docker image
         remove_image;
         exit 0
         ;;
