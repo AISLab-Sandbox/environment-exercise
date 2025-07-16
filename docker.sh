@@ -88,27 +88,36 @@ build_image() {
 run_container() {
     [[ -z ${CONTAINER_NAME} ]] && { echo "CONTAINER_NAME is not set"; exit 1; }
 
-    # Assemble -v flags into array; default /projects when target not provided
+    # Default mount if none is specified
+    if [[ ${#MOUNTS[@]} -eq 0 ]]; then
+        HOST_DEFAULT="./projects"
+        CTR_DEFAULT="/home/${USERNAME}/projects"
+        mkdir -p "$HOST_DEFAULT"
+        MOUNTS+=("${HOST_DEFAULT}:${CTR_DEFAULT}")
+    fi
+
+    # Assemble -v flags
     local vols=()
     for m in "${MOUNTS[@]}"; do
         IFS=':' read -r host ctr <<<"$m"
         ctr=${ctr:-"/home/${USERNAME}/projects"}
-        mkdir -p "$host"                           # ensure host path exists
-        vols+=(-v "$host":"$ctr")                  # quote each element
+        mkdir -p "$host"
+        vols+=(-v "$host":"$ctr")
     done
 
     # Start only if container name not exists
     if ! docker ps -aq --filter name=^/${CONTAINER_NAME}$ | grep -q .; then
         docker run -it -d \
-        -e USERID="$(id -u)" \
-        -e GROUPID="$(id -g)" \
-        -p 8888:8888 \
-        "${vols[@]}" \
-        --hostname "$(echo "$CONTAINER_NAME" | tr '[:lower:]' '[:upper:]')" \
-        --name "${CONTAINER_NAME}" \
-        "${IMAGE_NAME}"
+            -e USERID="$(id -u)" \
+            -e GROUPID="$(id -g)" \
+            -p 8888:8888 \
+            "${vols[@]}" \
+            --hostname "$(echo "$CONTAINER_NAME" | tr '[:lower:]' '[:upper:]')" \
+            --name "${CONTAINER_NAME}" \
+            "${IMAGE_NAME}"
     else
         echo "Container ${CONTAINER_NAME} already exists. Attaching..."
+        docker start -ai "${CONTAINER_NAME}"
     fi
 
     # Interactive shell attach

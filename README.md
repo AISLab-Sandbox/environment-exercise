@@ -52,6 +52,8 @@ Need to specify the action:
 ```bash
 # Build a Docker image named "example-image"
 ./docker.sh build --image-name example-image
+# or
+./docker.sh build -i example-image
 
 # Run the container (creates if needed), name it "example-container", mount current folder to ~/projects
 ./docker.sh run \
@@ -61,6 +63,8 @@ Need to specify the action:
 
 # Stop the running container
 ./docker.sh stop --cont-name example-container
+# or
+./docker.sh stop -c example-container
 
 # Rebuild the image from scratch (no cache), then run the container
 ./docker.sh rebuild \

@@ -163,6 +163,12 @@ RUN for d in lib lib-linux lib-linux64; do \
         fi; \
     done && ldconfig
 
+# Copy the eman script to the container
+COPY ./scripts/eman.sh /usr/local/bin/eman
+RUN chmod +x /usr/local/bin/eman
+# Make sure the eman script can be executed by the user
+ENV PATH="/usr/local/bin:${PATH}"
+
 # Set the default user
 USER ${USERNAME}
 
